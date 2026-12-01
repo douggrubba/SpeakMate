@@ -27,6 +27,8 @@ The practice computer selects deterministic legal replies so repeated device run
 
 The foreground voice loop starts from a user gesture. Permission failures, disconnections, and speech timeouts produce a visible recovery state. Browser speech availability offline is device-dependent.
 
+If the default recognizer refuses to start with microphone permission already granted, supported browsers offer **Use on-device speech** or **Install English speech pack**. Installation requires an explicit click and an initial download managed by the browser. On-device mode uses a live microphone track and releases it before spoken feedback. The selection lasts for the current page session. Browser-level policy and microphone denials still apply.
+
 ## Project notes
 
 - [Implementation plan](docs/plan.md)

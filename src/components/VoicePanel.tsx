@@ -31,6 +31,11 @@ export function VoicePanel({
 }: Props) {
   const label =
     waiting && state === 'Listening' ? 'Awaiting confirmation' : state
+  const setupLabels: Partial<Record<MicState, string>> = {
+    'English pack needed': 'Install English speech pack',
+    'On-device speech ready': 'Use on-device speech',
+    'Installing English pack': 'Cancel setup',
+  }
   return (
     <section className="panel voice-panel" aria-label="Voice control">
       <div className="card-heading">
@@ -56,7 +61,8 @@ export function VoicePanel({
         </div>
         <Button variant="primary" onClick={toggle} className="start-mic">
           {enabled ? <MicOff /> : <Mic />}
-          {enabled ? 'Stop listening' : 'Start listening'}
+          {setupLabels[state] ??
+            (enabled ? 'Stop listening' : 'Start listening')}
         </Button>
         {detail && (
           <p className="voice-detail" role="status">

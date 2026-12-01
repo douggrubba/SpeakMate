@@ -1,8 +1,13 @@
+import { localSpeechOption } from './onDevice'
+
 type Policy = { allowsFeature: (feature: string) => boolean }
 
 // This is a read-only check after a recognition failure. Asking for an audio
 // stream here would introduce a second permission prompt and capture session.
-export async function recognitionAccessHelp(restarting: boolean) {
+export async function recognitionAccessHelp(
+  restarting: boolean,
+  usingLocal: boolean
+) {
   const context = document as Document & {
     permissionsPolicy?: Policy
     featurePolicy?: Policy
@@ -36,6 +41,12 @@ export async function recognitionAccessHelp(restarting: boolean) {
       : 'The browser declined speech recognition. It did not report a microphone denial.'
   if (framed)
     return status + ' Open SpeakMate directly in a browser tab and try again.'
+  if (permission === 'granted' && !usingLocal) {
+    const local = await localSpeechOption()
+    if (local) return { local }
+  }
+  if (usingLocal)
+    return status + ' On-device speech was also declined on this device.'
   if (restarting)
     return (
       status + ' Tap Start listening to resume the interrupted voice session.'

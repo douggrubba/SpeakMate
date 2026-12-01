@@ -111,7 +111,7 @@ export default function App() {
     return command(text)
   }
   function open(which: typeof modal) {
-    if (voice.enabled) voice.stop()
+    voice.stop()
     setModal(which)
   }
   function select(square: Square) {
@@ -165,7 +165,12 @@ export default function App() {
   const game = session.game
   const moves = game.history()
   const playerWhite = session.player === 'w'
-  const toggleMic = () => (voice.enabled ? voice.stop() : voice.start())
+  const toggleMic = () => {
+    if (mic === 'English pack needed' || mic === 'On-device speech ready') {
+      void voice.startOnDevice(mic === 'English pack needed')
+    } else if (voice.enabled || mic === 'Installing English pack') voice.stop()
+    else voice.start()
+  }
   const turn = session.outcome || (game.inCheck() ? 'In check' : 'Your turn')
   const pending = session.pending
   return (
