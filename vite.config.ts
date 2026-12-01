@@ -8,7 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'prompt',
+      // Activate the new cache even while another game tab is open. The page
+      // uses the new bundle on its next navigation without interrupting play.
+      registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
         name: 'SpeakMate — Voice Chess',
