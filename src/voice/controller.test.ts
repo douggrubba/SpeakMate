@@ -87,7 +87,7 @@ describe('speech lifecycle', () => {
     expect(command).not.toHaveBeenCalled()
     expect(recorders).toHaveLength(1)
   })
-  it.each(['not-allowed', 'audio-capture', 'network', 'service-not-allowed'])(
+  it.each(['audio-capture', 'network', 'service-not-allowed'])(
     'stops after %s',
     (error) => {
       voice.start()
@@ -102,6 +102,48 @@ describe('speech lifecycle', () => {
       )
     }
   )
+  it('reports a recognition denial separately when the microphone is already granted', async () => {
+    vi.stubGlobal('navigator', {
+      permissions: { query: vi.fn().mockResolvedValue({ state: 'granted' }) },
+    })
+    voice.start()
+    recorders[0].onerror?.({ error: 'not-allowed' })
+    recorders[0].onend?.()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state).toHaveBeenLastCalledWith(
+      'Recognition blocked',
+      expect.stringContaining('Microphone access is already allowed')
+    )
+    expect(voice.enabled).toBe(false)
+    expect(recorders).toHaveLength(1)
+  })
+  it('identifies an embedding policy that blocks microphone access', async () => {
+    Object.defineProperty(window, 'top', { value: {} })
+    vi.stubGlobal('document', {
+      hidden: false,
+      featurePolicy: { allowsFeature: () => false },
+    })
+    voice.start()
+    recorders[0].onerror?.({ error: 'not-allowed' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state).toHaveBeenLastCalledWith(
+      'Recognition blocked',
+      expect.stringContaining('embedded page blocks microphone')
+    )
+  })
+  it('ignores a slow permission lookup after a manual retry', async () => {
+    let resolve!: (value: { state: string }) => void
+    const status = new Promise((r) => {
+      resolve = r
+    })
+    vi.stubGlobal('navigator', { permissions: { query: () => status } })
+    voice.start()
+    recorders[0].onerror?.({ error: 'not-allowed' })
+    voice.start()
+    resolve({ state: 'denied' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state).toHaveBeenLastCalledWith('Listening')
+  })
   it('recovers from silence and bounds immediate disconnects', () => {
     voice.start()
     for (let i = 0; i < 4; i++) {

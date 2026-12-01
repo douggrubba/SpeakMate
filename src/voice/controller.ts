@@ -1,3 +1,4 @@
+import { recognitionAccessHelp } from './access'
 import { speak } from './synthesis'
 
 export type MicState =
@@ -10,11 +11,10 @@ export type MicState =
   | 'Reconnecting'
   | 'Microphone disabled'
   | 'Recognition unavailable'
+  | 'Recognition blocked'
 export const recognizer = () =>
   window.SpeechRecognition ?? window.webkitSpeechRecognition
 const errors: Record<string, string> = {
-  'not-allowed':
-    'Allow microphone and speech recognition access in your browser settings, then try again.',
   'service-not-allowed':
     'Speech recognition is disabled for this browser or installation.',
   'audio-capture':
@@ -59,7 +59,7 @@ export class VoiceController {
     }
     this.enabled = true
     this.failures = 0
-    this.listen()
+    this.listen(true)
   }
   visibilityChanged(hidden: boolean) {
     if (!this.enabled) return
@@ -77,7 +77,17 @@ export class VoiceController {
     this.stop()
     this.state('Microphone disabled', message)
   }
-  private listen() {
+  private async accessDenied(restarting: boolean) {
+    this.stop()
+    const sequence = this.generation
+    this.state(
+      'Recognition blocked',
+      'The browser declined speech recognition.'
+    )
+    const help = await recognitionAccessHelp(restarting)
+    if (sequence === this.generation) this.state('Recognition blocked', help)
+  }
+  private listen(fromStartButton = false) {
     if (!this.enabled) return
     if (document.hidden) {
       this.fail(
@@ -138,6 +148,10 @@ export class VoiceController {
     }
     rec.onerror = (event) => {
       if (!current() || ended) return
+      if (event.error === 'not-allowed') {
+        void this.accessDenied(!fromStartButton)
+        return
+      }
       if (event.error !== 'no-speech' && event.error !== 'aborted')
         this.fail(
           errors[event.error] ??
@@ -181,7 +195,11 @@ export class VoiceController {
         12000
       )
       rec.start()
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        void this.accessDenied(!fromStartButton)
+        return
+      }
       this.fail(
         'The browser could not start recognition. Restart the microphone to try again.'
       )
