@@ -1,15 +1,15 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 @font-face {
-  font-family: 'DM Sans Variable';
+  font-family: "DM Sans Variable";
   font-style: normal;
   font-weight: 100 1000;
   font-display: swap;
-  src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2')
-    format('woff2');
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2")
+    format("woff2");
 }
 
 :root {
-  font-family: 'DM Sans Variable', sans-serif;
+  font-family: "DM Sans Variable", sans-serif;
   color-scheme: light;
   --bg: #f7f7fb;
   --surface: #fff;
@@ -28,7 +28,7 @@
   --green: #39704e;
   --green-bg: #eaf4ed;
 }
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #19181f;
   --surface: #24232c;
@@ -957,5 +957,32 @@ legend {
   }
   .voice-panel .card-heading {
     min-height: 44px;
+  }
+}
+.new-game,
+.title-row h1 {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 740px) {
+  .intro {
+    flex-wrap: wrap;
+  }
+  .title-row {
+    flex-wrap: wrap;
+  }
+  .intro > div {
+    flex: 1;
+  }
+  .wave-lines {
+    gap: 0.75px;
+  }
+}
+@media (max-width: 405px) {
+  .title-row {
+    gap: 5px;
+  }
+  .intro h1 {
+    font-size: 28px;
   }
 }
